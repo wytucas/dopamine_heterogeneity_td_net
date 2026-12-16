@@ -1,11 +1,10 @@
-"""Classical Conditioning & Reversal Learning Environment.
+"""Classical Conditioning & Reversal Learning Environment (Standalone v3).
 
-Mimics the head-fixed olfactory classical conditioning paradigm from:
-Amo et al. (2022), Nature Neuroscience:
+Head-fixed olfactory trace-conditioning paradigm aligned with Amo et al. (2022):
 - Pre-cue baseline: 0.5 s (t = -0.5 to 0.0 s)
 - Odor cue: 1.0 s (t = 0.0 to 1.0 s)
 - Trace delay: 2.0 s (t = 1.0 to 3.0 s)
-- Outcome delivery at t = 3.0 s (water reward, nothing, or airpuff)
+- Outcome delivery at t = 3.0 s (or jittered within +-delay_jitter_steps)
 - Post-outcome window: 1.0 s (t = 3.0 to 4.0 s)
 """
 
@@ -13,9 +12,7 @@ import numpy as np
 
 
 class ClassicalConditioningEnv:
-    """Olfactory trace-conditioning environment supporting initial, reversal,
-    and uncertain (probabilistic / temporally jittered) reward schedules.
-    """
+    """Olfactory trace-conditioning environment supporting fixed and jittered delays."""
 
     def __init__(
         self,
@@ -43,7 +40,6 @@ class ClassicalConditioningEnv:
         self.outcome_step = self.pre_cue_steps + self.cue_steps + self.delay_steps
         self.post_steps = int(round(post_reward_duration / dt))
         self.total_steps = self.outcome_step + self.post_steps
-
         self.time_axis = (np.arange(self.total_steps) - self.pre_cue_steps) * self.dt
 
     def generate_trial(
@@ -54,20 +50,17 @@ class ClassicalConditioningEnv:
         bimodal_outcomes: tuple = None,
         delay_jitter_steps: int = 0,
     ):
-        """Generate sensory input sequence and reward sequence for a single trial."""
+        """Generate sensory input sequence, reward sequence, and actual outcome step."""
         obs = np.zeros((self.total_steps, self.num_odors + 1), dtype=np.float32)
         rewards = np.zeros(self.total_steps, dtype=np.float32)
 
-        # Odor cue presentation (t = 0 to cue_duration)
         obs[self.pre_cue_steps : self.pre_cue_steps + self.cue_steps, odor_id] = 1.0
 
-        # Determine outcome value
         if bimodal_outcomes is not None:
             val = float(self.rng.choice(bimodal_outcomes))
         else:
             val = float(outcome_value) if self.rng.random() < reward_prob else 0.0
 
-        # Determine delivery step with optional temporal jitter
         jitter = 0
         if delay_jitter_steps > 0:
             jitter = int(self.rng.integers(-delay_jitter_steps, delay_jitter_steps + 1))

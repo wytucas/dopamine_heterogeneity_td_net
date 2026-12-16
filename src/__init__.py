@@ -1,1 +1,1 @@
-"""Multi-Head Distributional Recurrent TD Network for Simulating Dopamine Single-Neuron Heterogeneity."""
+"""Dopamine TD v3: Emergent Time-Cell RNN, Unexpected-Uncertainty Reversal, and Distributional Risk Coding."""

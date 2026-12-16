@@ -1,0 +1,126 @@
+{
+  "summary_verdict": "5/6 项核心多巴胺生理机制复现通过",
+  "mechanism_checklist": [
+    {
+      "id": 1,
+      "mechanism": "上游涌现时间细胞（无手工时钟）",
+      "pass": true,
+      "evidence": "活跃时间细胞 49.7 个 | 相邻步相似度 0.79 | 远距离重叠 0.04 | 跨气味重叠 0.020"
+    },
+    {
+      "id": 2,
+      "mechanism": "初次学习渐进时间前移 + 排除纯幅度偏移（Amo et al. Fig. 1-2, 6）",
+      "pass": true,
+      "evidence": "VS 斜率 beta = 22.06 +- 3.14 ms/trial (r = 0.895) | 前期活动重心 CoM = 0.75s -> 后期 2.07s | 单调前移概率 0.55 vs 随机对照 0.14"
+    },
+    {
+      "id": 3,
+      "mechanism": "VTA 单神经元异质性（Amo et al. Fig. 5）",
+      "pass": true,
+      "evidence": "94.7% 单神经元正向偏移（94.4% 显著单调）| 单神经元速度跨度 [0.5, 27.3] ms/trial"
+    },
+    {
+      "id": 4,
+      "mechanism": "脑区投射差异：VS 亚群相关性高于 VTA 整体（Amo et al. Fig. 5）",
+      "pass": false,
+      "evidence": "初次学习 r_VS=0.895 vs r_VTA=0.878 | 反转学习 r_VS=0.739 vs r_VTA=0.743"
+    },
+    {
+      "id": 5,
+      "mechanism": "双向反转学习：零手动提速下自发加速 + 负向惩罚谷值前移（Amo et al. Fig. 3-4）",
+      "pass": true,
+      "evidence": "正向反转(无->水) beta = 24.16 > 初次 22.06 ms/trial (LC-NE 峰值 u = 0.80 -> 末期 0.06) | 负向反转(水->吹气) 谷值前移 beta = 18.44 ms/trial (r = 0.573)"
+    },
+    {
+      "id": 6,
+      "mechanism": "分布式奖赏编码与风险区分（含 +-200ms 延迟抖动，Dabney et al. 2020）",
+      "pass": true,
+      "evidence": "沿乐观因子 tau 单调相关性 Spearman rho = 1.000 | 高风险/安全跨头离散度比 = 3.86x (同质网络 = 0.000) | 均值 MSE = 0.0024"
+    }
+  ],
+  "aggregate_stats": {
+    "num_seeds": 10,
+    "rnn": {
+      "active_units_mean": 49.7,
+      "active_units_std": 7.335529974037323,
+      "adjacent_sim_mean": 0.7872621646879437,
+      "adjacent_sim_std": 0.06512645578087839,
+      "distant_sim_mean": 0.03819138630291288,
+      "distant_sim_std": 0.10475060666284224,
+      "cross_odor_overlap_mean": 0.01951511771138779,
+      "cross_odor_overlap_std": 0.012669126815116661
+    },
+    "initial_learning": {
+      "vs_beta_mean": 22.05986526842142,
+      "vs_beta_std": 3.142010063473266,
+      "vs_r_mean": 0.8945738911337189,
+      "vs_r_std": 0.04379971653419174,
+      "vta_beta_mean": 25.10900062504341,
+      "vta_beta_std": 2.632836862244444,
+      "vta_r_mean": 0.8776161752457746,
+      "vta_r_std": 0.03913951518574744,
+      "early_third_late_minus_early_mean": 0.021612649876624347,
+      "early_third_late_minus_early_std": 0.0036448615061942247,
+      "early_third_com_mean": 0.7504830755639778,
+      "early_third_com_std": 0.15074720525198176,
+      "late_third_com_mean": 2.067197732692502,
+      "late_third_com_std": 0.08237035955750624,
+      "monotonic_data_prob_mean": 0.5473000000000001,
+      "monotonic_data_prob_std": 0.19362289637333702,
+      "monotonic_ctrl_prob_mean": 0.13788,
+      "monotonic_ctrl_prob_std": 0.10504506461514507,
+      "is_monotonic_mean": 1.0,
+      "is_monotonic_std": 0.0,
+      "single_frac_positive_mean": 0.9472222222222223,
+      "single_frac_positive_std": 0.05189317136741501,
+      "single_frac_strong_mean": 0.9194444444444445,
+      "single_frac_strong_std": 0.06266952318154709,
+      "single_frac_monotonic_mean": 0.9444444444444443,
+      "single_frac_monotonic_std": 0.08606629658238704,
+      "single_beta_min_mean": 0.4861448711716094,
+      "single_beta_min_std": 3.3443056636851147,
+      "single_beta_max_mean": 27.263004375303844,
+      "single_beta_max_std": 1.3307468035837555,
+      "peak_volatility_mean": 0.0,
+      "peak_volatility_std": 0.0
+    },
+    "reversal_positive": {
+      "vs_beta_mean": 24.1624466571835,
+      "vs_beta_std": 12.389490499514853,
+      "vs_r_mean": 0.7393962523838244,
+      "vs_r_std": 0.12311291500192811,
+      "vta_r_mean": 0.7434977394246498,
+      "vta_r_std": 0.08606953088483524,
+      "single_frac_positive_mean": 0.9333333333333333,
+      "single_frac_positive_std": 0.07370277311900889,
+      "peak_volatility_mean": 0.8012509167194366,
+      "peak_volatility_std": 0.09062650115829207,
+      "end_volatility_mean": 0.057170436903834346,
+      "end_volatility_std": 0.006730012542183125
+    },
+    "reversal_negative": {
+      "vs_trough_beta_mean": 18.438691322901853,
+      "vs_trough_beta_std": 13.359603085249352,
+      "vs_trough_r_mean": 0.573061829845974,
+      "vs_trough_r_std": 0.5644816734478798,
+      "single_frac_positive_mean": 0.7611111111111111,
+      "single_frac_positive_std": 0.3538151850686813
+    },
+    "distributional": {
+      "homo_risky_mse_mean": 0.004709464543598728,
+      "homo_risky_mse_std": 0.005069292426056398,
+      "tau_risky_mse_mean": 0.002350970137796025,
+      "tau_risky_mse_std": 0.0030868108175919106,
+      "homo_risky_std_mean": 1.5787371410169728e-16,
+      "homo_risky_std_std": 4.863182391869721e-17,
+      "tau_safe_std_mean": 0.10402875764505644,
+      "tau_safe_std_std": 0.0,
+      "tau_risky_std_mean": 0.4018419702523047,
+      "tau_risky_std_std": 0.014398727378894449,
+      "risk_to_safe_std_ratio_mean": 3.8627969741153665,
+      "risk_to_safe_std_ratio_std": 0.13841102888128817,
+      "tau_optimism_spearman_rho_mean": 1.0,
+      "tau_optimism_spearman_rho_std": 0.0
+    }
+  }
+}

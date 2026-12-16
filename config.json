@@ -1,0 +1,63 @@
+{
+  "seed": 42,
+  "num_seeds": 10,
+  "task": {
+    "dt": 0.1,
+    "pre_cue_duration": 0.5,
+    "cue_duration": 1.0,
+    "delay_duration": 2.0,
+    "post_reward_duration": 1.0,
+    "num_odors": 3,
+    "initial_learning_trials": 180,
+    "reversal_pretrain_trials": 100,
+    "reversal_trials": 120,
+    "reward_value": 1.0,
+    "airpuff_value": -0.5,
+    "sensory_noise_std": 0.01
+  },
+  "model": {
+    "num_odors": 3,
+    "temporal_basis_dim": 30,
+    "rnn_hidden_dim": 64,
+    "emergent_rnn_dim": 160,
+    "emergent_rnn_tau": 0.11,
+    "emergent_rnn_steps": 400,
+    "emergent_rnn_lr": 0.015,
+    "num_heads": 36,
+    "tau_rnn": 0.25,
+    "spectral_radius": 0.9,
+    "gamma_range": [0.95, 0.99],
+    "lambda_range": [0.0, 0.72],
+    "alpha_base_range": [0.02, 0.06],
+    "asymmetry_range": [0.2, 0.8],
+    "vs_canonical_fraction": 0.4,
+    "neural_noise_std": 0.012
+  },
+  "adaptive": {
+    "kappa": 1.8,
+    "eta_rise": 0.5,
+    "eta_decay": 0.012,
+    "eta_expected": 0.08,
+    "init_expected_err": 0.35,
+    "prior_scale": 0.45,
+    "surprise_gain": 3.0
+  },
+  "gcamp": {
+    "tau_rise": 0.12,
+    "tau_decay": 0.65,
+    "kernel_duration": 2.5
+  },
+  "analysis": {
+    "init_fit_trials": 120,
+    "rev_fit_trials": 75,
+    "monotonic_n_sets": 100,
+    "monotonic_n_repeats": 50
+  },
+  "distributional": {
+    "trials": 450,
+    "tail": 50,
+    "safe_reward": 1.0,
+    "risky_bimodal": [0.2, 1.8],
+    "jitter_steps": 2
+  }
+}
