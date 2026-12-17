@@ -1,4 +1,4 @@
-"""Slow Fluorescence Sensor Convolution Filter (GCaMP / GRAB_DA2m)."""
+"""用归一化因果卷积近似钙信号。"""
 
 import numpy as np
 

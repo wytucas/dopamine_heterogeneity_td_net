@@ -1,13 +1,4 @@
-"""Quantitative Neuroscience Analysis Pipeline (Aligned with Amo et al. 2022 & Dabney et al. 2020).
-
-Pure NumPy implementation (zero SciPy required) for computing:
-  - Peak / trough timing (seconds before outcome)
-  - Linear temporal shift regression (slope beta in ms/trial, Pearson r)
-  - Early (0-1 s) vs. Late (2-3 s) delay response comparison
-  - Activity Center of Mass (CoM, s before outcome)
-  - 3-trial random monotonic shift test (excluding pure amplitude shift)
-  - Spearman rank correlation for distributional optimism-value coding
-"""
+"""峰谷时刻、时间前移斜率、活动重心和描述性单调性统计。"""
 
 import numpy as np
 
@@ -78,7 +69,7 @@ def compute_center_of_mass(
     """Compute positive activity Center of Mass (s before outcome)."""
     pos = np.maximum(signals, 0.0)
     n_steps = pos.shape[1]
-    time_before = outcome_time - (np.arange(n_steps) + 0.5) * dt
+    time_before = outcome_time - np.arange(n_steps) * dt
     wsum = pos.sum(axis=1)
     com = np.where(
         wsum > 1e-6,
@@ -102,45 +93,37 @@ def monotonic_shift_test(
     seed: int = 42,
 ) -> dict:
     """3-trial monotonicity test (Amo et al. Extended Data Fig. 3 & 10)."""
+    # 乱序对照保留峰时刻的边际分布，只破坏训练次序。
     rng = np.random.default_rng(seed)
-    N = len(peak_before_outcome)
-    early_end = max(4, N // 3)
-    late_start = max(early_end + 1, (2 * N) // 3)
-    early_idx = np.arange(0, early_end)
-    late_idx = np.arange(late_start, N)
-
-    data_probs = np.zeros(n_repeats)
-    ctrl_probs = np.zeros(n_repeats)
-    for r in range(n_repeats):
-        d_cnt = 0
-        c_cnt = 0
-        for _ in range(n_sets):
-            i1, i2 = np.sort(rng.choice(early_idx, size=2, replace=False))
-            i3 = rng.choice(late_idx)
-            p1, p2, p3 = peak_before_outcome[i1], peak_before_outcome[i2], peak_before_outcome[i3]
-            if p1 < p2 < p3:
-                d_cnt += 1
-            p1_ctrl = rng.uniform(0.0, outcome_time)
-            if p1_ctrl < p2 < p3:
-                c_cnt += 1
-        data_probs[r] = d_cnt / n_sets
-        ctrl_probs[r] = c_cnt / n_sets
-
-    diff_mean = float(data_probs.mean() - ctrl_probs.mean())
-    se = float(np.sqrt(data_probs.var(ddof=1) / n_repeats + ctrl_probs.var(ddof=1) / n_repeats) + 1e-12)
-    z_score = diff_mean / se
-    return {
-        "data_prob": float(data_probs.mean()),
-        "ctrl_prob": float(ctrl_probs.mean()),
-        "z_score": z_score,
-        "is_monotonic": bool(diff_mean > 0 and z_score > 3.0),
-    }
+    peaks = np.asarray(peak_before_outcome)
+    N = len(peaks)
+    early_end = N // 3
+    if early_end < 2 or n_sets < 1 or n_repeats < 1:
+        raise ValueError("Need at least six trials and positive sampling counts")
+    shape = (n_repeats, n_sets)
+    a = rng.integers(0, early_end, size=shape)
+    b = rng.integers(0, early_end - 1, size=shape)
+    b += b >= a
+    i, j = np.minimum(a, b), np.maximum(a, b)
+    k = rng.integers(2 * N // 3, N, size=shape)
+    data = (peaks[i] < peaks[j]) & (peaks[j] < peaks[k])
+    shuffled = np.stack([rng.permutation(peaks) for _ in range(n_repeats)])
+    rows = np.arange(n_repeats)[:, None]
+    ctrl = (shuffled[rows, i] < shuffled[rows, j]) & (shuffled[rows, j] < shuffled[rows, k])
+    data_prob, ctrl_prob = float(data.mean()), float(ctrl.mean())
+    # 重复抽样不是独立生物样本；仅报告描述性阈值，不作显著性检验。
+    return {"data_prob": data_prob, "ctrl_prob": ctrl_prob,
+            "is_monotonic": bool(data_prob - ctrl_prob > 0.10)}
 
 
 def spearman_corr(x: np.ndarray, y: np.ndarray) -> float:
     """Compute Spearman rank correlation in pure NumPy."""
-    rx = np.argsort(np.argsort(x)).astype(np.float64)
-    ry = np.argsort(np.argsort(y)).astype(np.float64)
+    def ranks(values):
+        # 并列值用平均秩；否则常数数组会被误判为完全相关。
+        _, inv, counts = np.unique(values, return_inverse=True, return_counts=True)
+        return (np.cumsum(counts) - (counts + 1) / 2)[inv].astype(float)
+
+    rx, ry = ranks(x), ranks(y)
     rx -= rx.mean()
     ry -= ry.mean()
     denom = float(np.linalg.norm(rx) * np.linalg.norm(ry))

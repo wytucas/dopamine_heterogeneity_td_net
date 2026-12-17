@@ -1,12 +1,4 @@
-"""Classical Conditioning & Reversal Learning Environment (Standalone v3).
-
-Head-fixed olfactory trace-conditioning paradigm aligned with Amo et al. (2022):
-- Pre-cue baseline: 0.5 s (t = -0.5 to 0.0 s)
-- Odor cue: 1.0 s (t = 0.0 to 1.0 s)
-- Trace delay: 2.0 s (t = 1.0 to 3.0 s)
-- Outcome delivery at t = 3.0 s (or jittered within +-delay_jitter_steps)
-- Post-outcome window: 1.0 s (t = 3.0 to 4.0 s)
-"""
+"""嗅觉踪迹条件反射环境。"""
 
 import numpy as np
 

@@ -1,12 +1,4 @@
-"""Core v3 Models (Pure NumPy):
-1. EmergentTimeCellRNN: Randomly initialized biological ReLU leaky-integrator RNN
-   trained ONLY via delayed-outcome timing prediction + homeostatic norm + lateral
-   inhibitory competition + L1 metabolic sparsity (ZERO elapsed_time timer!).
-2. Baseline Encoders: Handcrafted Gaussian time cells, fixed random RNN, odor-only.
-3. AdaptiveTDNet: Multi-head online TD(lambda) with exact pre-update weight consistency,
-   terminal-zero boundary, and Yu & Dayan (2005) Unexpected-Uncertainty (LC-NE)
-   volatility modulation for emergent reversal acceleration (ZERO hardcoded 2.2x boost!).
-"""
+"""时间表征编码器和在线多头TD学习模型。"""
 
 from typing import NamedTuple
 import numpy as np
@@ -20,7 +12,7 @@ class Heads(NamedTuple):
 
 
 def sample_heads(m: dict, seed: int) -> Heads:
-    """Sample heterogeneous multi-head parameters (same mixture distribution as v1/v2)."""
+    """Sample heterogeneous multi-head parameters."""
     rng = np.random.default_rng(seed)
     k = m["num_heads"]
     n = round(k * m["vs_canonical_fraction"])
@@ -65,15 +57,7 @@ def make_homogeneous_heads(m: dict) -> Heads:
 
 
 class EmergentTimeCellRNN:
-    """Biological ReLU leaky-integrator RNN that self-organizes sequential time cells.
-
-    Receives ONLY raw sensory stream obs(t) — NO elapsed_time variable and NO
-    handcrafted Gaussian temporal basis. Trained with analytical NumPy BPTT on:
-      - End-of-delay odor-specific outcome timing pulse (zero intermediate time labels)
-      - Homeostatic population activity norm (~1.0)
-      - Lateral inhibitory temporal competition (decorrelates distant delay states |dt|>=2)
-      - Cross-odor separation + L1 metabolic firing-rate sparsity
-    """
+    """漏积分ReLU循环网络。用末端监督和时间状态分离损失训练。"""
 
     def __init__(self, W_in: np.ndarray, W_rec: np.ndarray, dt: float, tau: float):
         self.W_in = W_in
@@ -99,7 +83,7 @@ class EmergentTimeCellRNN:
         delay_steps = env.outcome_step - env.pre_cue_steps  # 30 steps (3.0 s)
         T = env.outcome_step  # pre_cue + cue + delay
 
-        # Purely random initialization (zero hardcoded shift or clock structure)
+        # 输入权重和循环权重随机初始化，不预设神经元的峰时刻。
         W_in = rng.normal(0.0, 0.5, (H, in_dim))
         W_rec = rng.normal(0.0, 1.0 / np.sqrt(H), (H, H))
         W_out = rng.normal(0.0, 0.15, (num_odors, H))
@@ -113,7 +97,7 @@ class EmergentTimeCellRNN:
         Y_tgt = np.zeros((num_odors, T, num_odors))
         for k in range(num_odors):
             U[k, pre_steps : pre_steps + cue_steps, k] = 1.0
-            # End-of-delay target pulse ONLY (zero intermediate time supervision)
+            # 末端气味身份为正目标；其余时刻的读出目标为零。
             Y_tgt[k, pre_steps + delay_steps - 1, k] = 1.0
 
         weights_t = np.ones((num_odors, T, num_odors))
@@ -144,7 +128,7 @@ class EmergentTimeCellRNN:
             diff = ys - Y_tgt
             h_del = hs[:, pre_steps + 1 :, :]  # (B, delay_steps, H)
 
-            # Temporal lateral inhibition + homeostasis + L1 metabolic sparsity
+            # 对时间状态的Gram矩阵施加远距离去相关，并约束范数与稀疏性。
             G = np.einsum("bih,bjh->bij", h_del, h_del)
             norm_err = np.sum(h_del ** 2, axis=-1) - 1.0
             dG_far = 4.0 * w_far * (far_mask[None, :, :] * G)
@@ -152,7 +136,7 @@ class EmergentTimeCellRNN:
             dh_del += 4.0 * w_homeo * norm_err[:, :, None] * h_del
             dh_del += w_l1 * (h_del > 0)
 
-            # Cross-odor separation so distinct odors don't overwrite each other
+            # 不同气味的状态也需要分离，以减少价值学习串扰。
             S_all = np.einsum("bih,bik->bhk", h_del, h_del)
             S_sum = S_all.sum(axis=0, keepdims=True) - S_all
             dh_del += 4.0 * w_cross * np.einsum("bih,bhk->bik", h_del, S_sum)
@@ -213,9 +197,9 @@ def encode(
     """Encode batch of trials from cue onset up to stop_step (default: env.outcome_step).
 
     Supported modes:
-      - 'emergent_rnn': Trained biological ReLU RNN (Q1 solution, zero elapsed_time)
-      - 'time_cells':   Handcrafted Gaussian time cells x odor memory (v1/v2 baseline)
-      - 'random_rnn':   Fixed random contractive leaky RNN (v2 negative control)
+      - 'emergent_rnn': Trained sensory-driven ReLU RNN
+      - 'time_cells':   Handcrafted Gaussian time cells x odor memory
+      - 'random_rnn':   Fixed random contractive leaky RNN
       - 'odor':         Odor memory only, no temporal basis (negative control)
     """
     if mode not in {"emergent_rnn", "time_cells", "random_rnn", "odor"}:
@@ -248,7 +232,7 @@ def encode(
             x = (memory[:, :, :, None] * cells[:, None, :]).reshape(n, stop - start, -1)
         return x / np.maximum(np.linalg.norm(x, axis=-1, keepdims=True), 1e-12)
 
-    # mode == 'random_rnn': fixed random contractive leaky RNN (v2 control)
+    # mode == 'random_rnn': fixed random contractive leaky RNN
     rng = np.random.default_rng(seed)
     hdim = m["rnn_hidden_dim"]
     win = rng.normal(0.0, 0.5, (hdim, d + 1))
@@ -267,18 +251,7 @@ def encode(
 
 
 class AdaptiveTDNet:
-    """Multi-head online TD(lambda) with optional LC-NE Unexpected-Uncertainty modulation.
-
-    Preserves v2's exact pre-update TD error evaluation and terminal-zero boundary.
-    When adaptive=True, implements Yu & Dayan (2005) expected vs. unexpected uncertainty:
-      - Expected uncertainty (ACh) tracks running |delta_outcome|.
-      - Unexpected uncertainty / Volatility (LC-NE) surges ONLY when an established
-        value prediction (|V_pre| large) is strongly contradicted (V_pre * delta < 0)
-        beyond expected uncertainty.
-      - Global NE arousal multiplicatively scales plasticity: alpha_eff = alpha * (1 + kappa * u_t).
-      - No task-specific boost flag is ever needed: naive learning and stationary bimodal
-        risk stay near u_t ~ 0, while reversal spontaneously triggers fast adaptation.
-    """
+    """多头TD(λ)，可选基于先验违背的NE启发式学习增益。"""
 
     def __init__(
         self,
@@ -318,7 +291,7 @@ class AdaptiveTDNet:
         Args:
             states: Array of shape (L, dim) representing cue + delay states [0, L).
             reward: Scalar or (batch,) array delivered at transition from state L-1 to terminal.
-            gain: External gain multiplier (always 1.0 in v3 emergent experiments).
+            gain: External gain multiplier (1.0 in the default experiments).
             record: Whether to record full TD error trace of length L + 1.
 
         Returns:
@@ -343,10 +316,11 @@ class AdaptiveTDNet:
         if record:
             signal[..., 0] = self.heads.gamma * cue
 
+        # 每个试次重新初始化资格迹，但保留跨试次学习得到的权重。
         eligibility = np.zeros(w.shape[1:], dtype=np.float64)
         for i in range(L):
             state = states[i]
-            # Evaluate both V(s_{t+1}) and V(s_t) with the EXACT same pre-update weights w
+            # 当前和下一状态价值均使用更新前权重，避免混用新旧参数。
             if i + 1 < L:
                 next_val = self.heads.gamma * (w @ states[i + 1])
             else:
@@ -361,10 +335,10 @@ class AdaptiveTDNet:
             w += step[..., None] * eligibility
 
         if self.adaptive:
+            # 用试次开始时的末端预测估计意外程度，增益从下一试次生效。
             delta_out = r_arr - v_pre_outcome
             abs_err = np.abs(delta_out)
-            # Prior-violation detector (Yu & Dayan 2005): fires only when an established
-            # expectation is contradicted WELL BEYOND the expected-uncertainty envelope
+            # 此处是受Yu与Dayan启发的阈值规则，并非论文原始模型。
             prior_conf = np.clip(np.abs(v_pre_outcome) / self.prior_scale, 0.0, 1.0)
             contradiction = np.maximum(0.0, -np.sign(v_pre_outcome) * delta_out) * prior_conf
             excess = np.maximum(0.0, contradiction - 1.35 * self.expected_err - 0.10)

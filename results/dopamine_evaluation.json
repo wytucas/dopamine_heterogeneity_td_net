@@ -1,126 +1,757 @@
 {
-  "summary_verdict": "5/6 项核心多巴胺生理机制复现通过",
+  "summary_verdict": "6/6 项模型检查满足预设条件",
   "mechanism_checklist": [
     {
       "id": 1,
       "mechanism": "上游涌现时间细胞（无手工时钟）",
       "pass": true,
-      "evidence": "活跃时间细胞 49.7 个 | 相邻步相似度 0.79 | 远距离重叠 0.04 | 跨气味重叠 0.020"
+      "evidence": "活跃时间细胞 48.6 个 | 相邻步相似度 0.80 | 远距离重叠 0.02 | 跨气味重叠 0.015"
     },
     {
       "id": 2,
-      "mechanism": "初次学习渐进时间前移 + 排除纯幅度偏移（Amo et al. Fig. 1-2, 6）",
+      "mechanism": "初次学习渐进时间前移 + 时间结构变化（Amo et al. Fig. 1-2, 6）",
       "pass": true,
-      "evidence": "VS 斜率 beta = 22.06 +- 3.14 ms/trial (r = 0.895) | 前期活动重心 CoM = 0.75s -> 后期 2.07s | 单调前移概率 0.55 vs 随机对照 0.14"
+      "evidence": "VS 斜率 beta = 25.82 +- 3.96 ms/trial (r = 0.945) | 前期活动重心 CoM = 0.32s -> 后期 2.06s | 单调前移概率 0.68 vs 随机对照 0.09"
     },
     {
       "id": 3,
       "mechanism": "VTA 单神经元异质性（Amo et al. Fig. 5）",
       "pass": true,
-      "evidence": "94.7% 单神经元正向偏移（94.4% 显著单调）| 单神经元速度跨度 [0.5, 27.3] ms/trial"
+      "evidence": "98.1% 单神经元正向偏移（90.8% 达到描述性单调阈值）| 单神经元速度跨度 [1.3, 30.5] ms/trial"
     },
     {
       "id": 4,
-      "mechanism": "脑区投射差异：VS 亚群相关性高于 VTA 整体（Amo et al. Fig. 5）",
-      "pass": false,
-      "evidence": "初次学习 r_VS=0.895 vs r_VTA=0.878 | 反转学习 r_VS=0.739 vs r_VTA=0.743"
+      "mechanism": "模型VS子群与VTA总体的相关性对比（Amo et al. Fig. 5）",
+      "pass": true,
+      "evidence": "初次学习 r_VS=0.945 vs r_VTA=0.925 | 反转学习 r_VS=0.784 vs r_VTA=0.721"
     },
     {
       "id": 5,
-      "mechanism": "双向反转学习：零手动提速下自发加速 + 负向惩罚谷值前移（Amo et al. Fig. 3-4）",
+      "mechanism": "双向反转学习：反转速度与NE增益对照 + 负向惩罚谷值前移（Amo et al. Fig. 3-4）",
       "pass": true,
-      "evidence": "正向反转(无->水) beta = 24.16 > 初次 22.06 ms/trial (LC-NE 峰值 u = 0.80 -> 末期 0.06) | 负向反转(水->吹气) 谷值前移 beta = 18.44 ms/trial (r = 0.573)"
+      "evidence": "正向反转(无->水) beta = 32.75 vs 初次 22.82 ms/trial (关闭NE增益 14.66; LC-NE 峰值 u = 0.82 -> 末期 0.06) | 负向反转(水->吹气) 谷值前移 beta = 27.89 ms/trial (r = 0.907)"
     },
     {
       "id": 6,
       "mechanism": "分布式奖赏编码与风险区分（含 +-200ms 延迟抖动，Dabney et al. 2020）",
       "pass": true,
-      "evidence": "沿乐观因子 tau 单调相关性 Spearman rho = 1.000 | 高风险/安全跨头离散度比 = 3.86x (同质网络 = 0.000) | 均值 MSE = 0.0024"
+      "evidence": "沿乐观因子 tau 单调相关性 Spearman rho = 1.000 | 高风险/安全跨头离散度比 = 3.49x (同质网络 = 0.000) | 均值 MSE = 0.0024"
     }
   ],
   "aggregate_stats": {
     "num_seeds": 10,
     "rnn": {
-      "active_units_mean": 49.7,
-      "active_units_std": 7.335529974037323,
-      "adjacent_sim_mean": 0.7872621646879437,
-      "adjacent_sim_std": 0.06512645578087839,
-      "distant_sim_mean": 0.03819138630291288,
-      "distant_sim_std": 0.10475060666284224,
-      "cross_odor_overlap_mean": 0.01951511771138779,
-      "cross_odor_overlap_std": 0.012669126815116661
+      "active_units_mean": 48.6,
+      "active_units_std": 9.509994742374992,
+      "adjacent_sim_mean": 0.8044442459807014,
+      "adjacent_sim_std": 0.04145496754947358,
+      "distant_sim_mean": 0.020651671141742864,
+      "distant_sim_std": 0.011057636304337278,
+      "cross_odor_overlap_mean": 0.014659693003129923,
+      "cross_odor_overlap_std": 0.009520212661984393
     },
     "initial_learning": {
-      "vs_beta_mean": 22.05986526842142,
-      "vs_beta_std": 3.142010063473266,
-      "vs_r_mean": 0.8945738911337189,
-      "vs_r_std": 0.04379971653419174,
-      "vta_beta_mean": 25.10900062504341,
-      "vta_beta_std": 2.632836862244444,
-      "vta_r_mean": 0.8776161752457746,
-      "vta_r_std": 0.03913951518574744,
-      "early_third_late_minus_early_mean": 0.021612649876624347,
-      "early_third_late_minus_early_std": 0.0036448615061942247,
-      "early_third_com_mean": 0.7504830755639778,
-      "early_third_com_std": 0.15074720525198176,
-      "late_third_com_mean": 2.067197732692502,
-      "late_third_com_std": 0.08237035955750624,
-      "monotonic_data_prob_mean": 0.5473000000000001,
-      "monotonic_data_prob_std": 0.19362289637333702,
-      "monotonic_ctrl_prob_mean": 0.13788,
-      "monotonic_ctrl_prob_std": 0.10504506461514507,
+      "vs_beta_mean": 25.823355788596434,
+      "vs_beta_std": 3.9605413006921415,
+      "vs_raw_beta_mean": 35.74164872560594,
+      "vs_raw_beta_std": 1.603672239597431,
+      "vs_beta_common_window_mean": 22.815362731152202,
+      "vs_beta_common_window_std": 11.10765364634055,
+      "vs_r_mean": 0.9445393280098437,
+      "vs_r_std": 0.01681013188245804,
+      "vta_beta_mean": 28.613549552052227,
+      "vta_beta_std": 3.643973122606914,
+      "vta_r_mean": 0.9250437604176674,
+      "vta_r_std": 0.018116789642190843,
+      "early_third_late_minus_early_mean": 0.019989642687141894,
+      "early_third_late_minus_early_std": 0.004800381338110799,
+      "early_third_com_mean": 0.31863115806179837,
+      "early_third_com_std": 0.2227584952202902,
+      "late_third_com_mean": 2.057417406957208,
+      "late_third_com_std": 0.1016117410981252,
+      "monotonic_data_prob_mean": 0.6840399999999999,
+      "monotonic_data_prob_std": 0.05065126257064082,
+      "monotonic_ctrl_prob_mean": 0.0944,
+      "monotonic_ctrl_prob_std": 0.01723229526209437,
       "is_monotonic_mean": 1.0,
       "is_monotonic_std": 0.0,
-      "single_frac_positive_mean": 0.9472222222222223,
-      "single_frac_positive_std": 0.05189317136741501,
-      "single_frac_strong_mean": 0.9194444444444445,
-      "single_frac_strong_std": 0.06266952318154709,
-      "single_frac_monotonic_mean": 0.9444444444444443,
-      "single_frac_monotonic_std": 0.08606629658238704,
-      "single_beta_min_mean": 0.4861448711716094,
-      "single_beta_min_std": 3.3443056636851147,
-      "single_beta_max_mean": 27.263004375303844,
-      "single_beta_max_std": 1.3307468035837555,
+      "single_frac_positive_mean": 0.9805555555555555,
+      "single_frac_positive_std": 0.021695137988629605,
+      "single_frac_strong_mean": 0.9666666666666666,
+      "single_frac_strong_std": 0.024216105241892643,
+      "single_frac_monotonic_mean": 0.9083333333333332,
+      "single_frac_monotonic_std": 0.05699523480189774,
+      "single_beta_min_mean": 1.2648447808875616,
+      "single_beta_min_std": 1.9702870186485875,
+      "single_beta_max_mean": 30.52020973678728,
+      "single_beta_max_std": 1.2288852732663158,
       "peak_volatility_mean": 0.0,
       "peak_volatility_std": 0.0
     },
     "reversal_positive": {
-      "vs_beta_mean": 24.1624466571835,
-      "vs_beta_std": 12.389490499514853,
-      "vs_r_mean": 0.7393962523838244,
-      "vs_r_std": 0.12311291500192811,
-      "vta_r_mean": 0.7434977394246498,
-      "vta_r_std": 0.08606953088483524,
-      "single_frac_positive_mean": 0.9333333333333333,
-      "single_frac_positive_std": 0.07370277311900889,
-      "peak_volatility_mean": 0.8012509167194366,
-      "peak_volatility_std": 0.09062650115829207,
-      "end_volatility_mean": 0.057170436903834346,
-      "end_volatility_std": 0.006730012542183125
+      "vs_beta_mean": 32.75220483641537,
+      "vs_beta_std": 16.476989433016723,
+      "vs_beta_common_window_mean": 32.75220483641537,
+      "vs_beta_common_window_std": 16.476989433016723,
+      "vs_beta_no_ne_mean": 14.661166429587482,
+      "vs_beta_no_ne_std": 12.784974697850672,
+      "ne_gain_effect_mean": 18.091038406827884,
+      "ne_gain_effect_std": 14.269408194823269,
+      "vs_r_mean": 0.7838373886535732,
+      "vs_r_std": 0.2618012943069501,
+      "vta_r_mean": 0.7210789429127775,
+      "vta_r_std": 0.3222905670595032,
+      "single_frac_positive_mean": 0.8916666666666666,
+      "single_frac_positive_std": 0.1407925099719354,
+      "peak_volatility_mean": 0.824144434928894,
+      "peak_volatility_std": 0.019950327530753865,
+      "end_volatility_mean": 0.05888380222022534,
+      "end_volatility_std": 0.0016440996644531928
     },
     "reversal_negative": {
-      "vs_trough_beta_mean": 18.438691322901853,
-      "vs_trough_beta_std": 13.359603085249352,
-      "vs_trough_r_mean": 0.573061829845974,
-      "vs_trough_r_std": 0.5644816734478798,
-      "single_frac_positive_mean": 0.7611111111111111,
-      "single_frac_positive_std": 0.3538151850686813
+      "vs_trough_beta_mean": 27.889615931721192,
+      "vs_trough_beta_std": 11.40319961411669,
+      "vs_trough_r_mean": 0.9073001165186272,
+      "vs_trough_r_std": 0.0826512561531954,
+      "single_frac_positive_mean": 0.9777777777777779,
+      "single_frac_positive_std": 0.04267303193260337
     },
     "distributional": {
-      "homo_risky_mse_mean": 0.004709464543598728,
-      "homo_risky_mse_std": 0.005069292426056398,
-      "tau_risky_mse_mean": 0.002350970137796025,
-      "tau_risky_mse_std": 0.0030868108175919106,
-      "homo_risky_std_mean": 1.5787371410169728e-16,
-      "homo_risky_std_std": 4.863182391869721e-17,
-      "tau_safe_std_mean": 0.10402875764505644,
-      "tau_safe_std_std": 0.0,
-      "tau_risky_std_mean": 0.4018419702523047,
-      "tau_risky_std_std": 0.014398727378894449,
-      "risk_to_safe_std_ratio_mean": 3.8627969741153665,
-      "risk_to_safe_std_ratio_std": 0.13841102888128817,
+      "homo_risky_mse_mean": 0.0047094645435987095,
+      "homo_risky_mse_std": 0.005069292426056376,
+      "tau_risky_mse_mean": 0.0023509701377960246,
+      "tau_risky_mse_std": 0.003086810817591913,
+      "homo_risky_std_mean": 1.567634910770721e-16,
+      "homo_risky_std_std": 4.8395537269475415e-17,
+      "tau_safe_std_mean": 0.11528216113690985,
+      "tau_safe_std_std": 0.0016150925378312223,
+      "tau_risky_std_mean": 0.40184197025230484,
+      "tau_risky_std_std": 0.014398727378894458,
+      "risk_to_safe_std_ratio_mean": 3.4859651730092573,
+      "risk_to_safe_std_ratio_std": 0.12404710293544742,
       "tau_optimism_spearman_rho_mean": 1.0,
       "tau_optimism_spearman_rho_std": 0.0
     }
-  }
+  },
+  "per_seed": [
+    {
+      "seed": 42,
+      "rnn": {
+        "active_units": 58,
+        "adjacent_sim": 0.7823579174950053,
+        "distant_sim": 0.02201842080561124,
+        "cross_odor_overlap": 0.019330082401478044
+      },
+      "initial_learning": {
+        "vs_beta": 21.847697756788666,
+        "vs_raw_beta": 33.716230293770394,
+        "vs_beta_common_window": 12.850640113798008,
+        "vs_r": 0.9491989544108216,
+        "vta_beta": 23.964858670741023,
+        "vta_r": 0.9330750412047244,
+        "early_third_late_minus_early": 0.02336503192782402,
+        "early_third_com": 0.13494054649514325,
+        "late_third_com": 1.9959633905050396,
+        "monotonic_data_prob": 0.7012,
+        "monotonic_ctrl_prob": 0.1182,
+        "is_monotonic": true,
+        "single_frac_positive": 1.0,
+        "single_frac_strong": 1.0,
+        "single_frac_monotonic": 1.0,
+        "single_beta_min": 4.832280019445794,
+        "single_beta_max": 31.442114035696918,
+        "peak_volatility": 0.0
+      },
+      "reversal_positive": {
+        "vs_beta": 44.06543385490753,
+        "vs_beta_common_window": 44.06543385490753,
+        "vs_beta_no_ne": 0.0,
+        "ne_gain_effect": 44.06543385490753,
+        "vs_r": 0.8939421294552184,
+        "vta_r": 0.8189724423085374,
+        "single_frac_positive": 0.8888888888888888,
+        "peak_volatility": 0.8440853357315063,
+        "end_volatility": 0.060676176100969315
+      },
+      "reversal_negative": {
+        "vs_trough_beta": 23.647226173541966,
+        "vs_trough_r": 0.8887707530421772,
+        "single_frac_positive": 1.0
+      },
+      "distributional": {
+        "homo_risky_mse": 3.595470264718523e-05,
+        "tau_risky_mse": 0.00013631435123671084,
+        "homo_risky_std": 1.3988810110276973e-16,
+        "tau_safe_std": 0.11697440020668975,
+        "tau_risky_std": 0.40171935087276833,
+        "risk_to_safe_std_ratio": 3.434250145014157,
+        "tau_optimism_spearman_rho": 1.0
+      }
+    },
+    {
+      "seed": 43,
+      "rnn": {
+        "active_units": 51,
+        "adjacent_sim": 0.7512496150956655,
+        "distant_sim": 0.023119787190379746,
+        "cross_odor_overlap": 0.015397972750386625
+      },
+      "initial_learning": {
+        "vs_beta": 20.086811584137788,
+        "vs_raw_beta": 36.386207375512186,
+        "vs_beta_common_window": 11.274537695590322,
+        "vs_r": 0.9015418930837498,
+        "vta_beta": 33.51413292589765,
+        "vta_r": 0.8877225623741011,
+        "early_third_late_minus_early": 0.0191236212849617,
+        "early_third_com": 0.03518750941225247,
+        "late_third_com": 1.9013411210206734,
+        "monotonic_data_prob": 0.6194,
+        "monotonic_ctrl_prob": 0.0876,
+        "is_monotonic": true,
+        "single_frac_positive": 1.0,
+        "single_frac_strong": 0.9722222222222222,
+        "single_frac_monotonic": 0.9166666666666666,
+        "single_beta_min": 1.6653934300993134,
+        "single_beta_max": 32.21751510521564,
+        "peak_volatility": 0.0
+      },
+      "reversal_positive": {
+        "vs_beta": 48.207681365576114,
+        "vs_beta_common_window": 48.207681365576114,
+        "vs_beta_no_ne": 19.516358463726885,
+        "ne_gain_effect": 28.69132290184923,
+        "vs_r": 0.9475235898559351,
+        "vta_r": 0.8751878394426201,
+        "single_frac_positive": 0.9166666666666666,
+        "peak_volatility": 0.8313287496566772,
+        "end_volatility": 0.05931747704744339
+      },
+      "reversal_negative": {
+        "vs_trough_beta": 27.021337126600287,
+        "vs_trough_r": 0.9178189707742329,
+        "single_frac_positive": 1.0
+      },
+      "distributional": {
+        "homo_risky_mse": 0.015227290025469188,
+        "tau_risky_mse": 0.01090286992080939,
+        "homo_risky_std": 1.9984014443252818e-16,
+        "tau_safe_std": 0.11587931947043226,
+        "tau_risky_std": 0.4014622627423725,
+        "risk_to_safe_std_ratio": 3.464485851116942,
+        "tau_optimism_spearman_rho": 1.0
+      }
+    },
+    {
+      "seed": 44,
+      "rnn": {
+        "active_units": 52,
+        "adjacent_sim": 0.7749451570942859,
+        "distant_sim": 0.023615078415548565,
+        "cross_odor_overlap": 0.01127203196816823
+      },
+      "initial_learning": {
+        "vs_beta": 25.76081672338357,
+        "vs_raw_beta": 35.99624973956524,
+        "vs_beta_common_window": 19.38833570412518,
+        "vs_r": 0.9674926252934732,
+        "vta_beta": 27.99604139176332,
+        "vta_r": 0.9506028343849203,
+        "early_third_late_minus_early": 0.02330278605222702,
+        "early_third_com": 0.19635152764317076,
+        "late_third_com": 2.0677004957862954,
+        "monotonic_data_prob": 0.7392,
+        "monotonic_ctrl_prob": 0.0946,
+        "is_monotonic": true,
+        "single_frac_positive": 0.9722222222222222,
+        "single_frac_strong": 0.9722222222222222,
+        "single_frac_monotonic": 0.9166666666666666,
+        "single_beta_min": -0.01284811445239254,
+        "single_beta_max": 29.421487603305792,
+        "peak_volatility": 0.0
+      },
+      "reversal_positive": {
+        "vs_beta": 37.320056899004285,
+        "vs_beta_common_window": 37.320056899004285,
+        "vs_beta_no_ne": 25.234708392603125,
+        "ne_gain_effect": 12.08534850640116,
+        "vs_r": 0.9497156113611656,
+        "vta_r": 0.9526586227549427,
+        "single_frac_positive": 0.9722222222222222,
+        "peak_volatility": 0.8331404328346252,
+        "end_volatility": 0.05956566333770752
+      },
+      "reversal_negative": {
+        "vs_trough_beta": 28.298719772403985,
+        "vs_trough_r": 0.9836231266080725,
+        "single_frac_positive": 1.0
+      },
+      "distributional": {
+        "homo_risky_mse": 0.0005521138202306012,
+        "tau_risky_mse": 0.0006745031355834617,
+        "homo_risky_std": 2.0872192862952942e-16,
+        "tau_safe_std": 0.1149097789538854,
+        "tau_risky_std": 0.39825036787490636,
+        "risk_to_safe_std_ratio": 3.46576567721646,
+        "tau_optimism_spearman_rho": 1.0
+      }
+    },
+    {
+      "seed": 45,
+      "rnn": {
+        "active_units": 51,
+        "adjacent_sim": 0.8160751802572048,
+        "distant_sim": 0.02083336340603257,
+        "cross_odor_overlap": 0.01825790726566734
+      },
+      "initial_learning": {
+        "vs_beta": 27.920341690395162,
+        "vs_raw_beta": 36.9029099243003,
+        "vs_beta_common_window": 16.961593172119485,
+        "vs_r": 0.9435478691960246,
+        "vta_beta": 30.822279324953126,
+        "vta_r": 0.9300580380641119,
+        "early_third_late_minus_early": 0.0195460207760334,
+        "early_third_com": 0.25080074861371937,
+        "late_third_com": 2.074284414304093,
+        "monotonic_data_prob": 0.5752,
+        "monotonic_ctrl_prob": 0.1042,
+        "is_monotonic": true,
+        "single_frac_positive": 1.0,
+        "single_frac_strong": 1.0,
+        "single_frac_monotonic": 0.8333333333333334,
+        "single_beta_min": 1.5872630043753042,
+        "single_beta_max": 31.94110702132092,
+        "peak_volatility": 0.0
+      },
+      "reversal_positive": {
+        "vs_beta": 37.06116642958747,
+        "vs_beta_common_window": 37.06116642958747,
+        "vs_beta_no_ne": 9.03840682788051,
+        "ne_gain_effect": 28.022759601706966,
+        "vs_r": 0.9063758741600428,
+        "vta_r": 0.8752012234629053,
+        "single_frac_positive": 1.0,
+        "peak_volatility": 0.8445783257484436,
+        "end_volatility": 0.06067235395312309
+      },
+      "reversal_negative": {
+        "vs_trough_beta": 31.675675675675677,
+        "vs_trough_r": 0.9687568515326007,
+        "single_frac_positive": 1.0
+      },
+      "distributional": {
+        "homo_risky_mse": 0.00194494328327001,
+        "tau_risky_mse": 0.0019660528797409865,
+        "homo_risky_std": 1.865174681370263e-16,
+        "tau_safe_std": 0.11663032146631311,
+        "tau_risky_std": 0.40616918708644917,
+        "risk_to_safe_std_ratio": 3.4825350901889176,
+        "tau_optimism_spearman_rho": 1.0
+      }
+    },
+    {
+      "seed": 46,
+      "rnn": {
+        "active_units": 41,
+        "adjacent_sim": 0.8100596023377329,
+        "distant_sim": 0.022647642151877843,
+        "cross_odor_overlap": 0.004839152158418893
+      },
+      "initial_learning": {
+        "vs_beta": 31.06014306549066,
+        "vs_raw_beta": 36.83589138134593,
+        "vs_beta_common_window": 27.47652916073969,
+        "vs_r": 0.9631674357729149,
+        "vta_beta": 32.84360025001736,
+        "vta_r": 0.9376919873826238,
+        "early_third_late_minus_early": 0.0191360954195261,
+        "early_third_com": 0.33001826607027224,
+        "late_third_com": 2.0797904266134872,
+        "monotonic_data_prob": 0.6638,
+        "monotonic_ctrl_prob": 0.056,
+        "is_monotonic": true,
+        "single_frac_positive": 0.9722222222222222,
+        "single_frac_strong": 0.9444444444444444,
+        "single_frac_monotonic": 0.8333333333333334,
+        "single_beta_min": 0.0,
+        "single_beta_max": 31.620251406347673,
+        "peak_volatility": 0.0
+      },
+      "reversal_positive": {
+        "vs_beta": 40.01706970128022,
+        "vs_beta_common_window": 40.01706970128022,
+        "vs_beta_no_ne": 7.260312944523469,
+        "ne_gain_effect": 32.75675675675675,
+        "vs_r": 0.8555962568975524,
+        "vta_r": 0.818891507500784,
+        "single_frac_positive": 1.0,
+        "peak_volatility": 0.8267723917961121,
+        "end_volatility": 0.05896652489900589
+      },
+      "reversal_negative": {
+        "vs_trough_beta": 38.93883357041252,
+        "vs_trough_r": 0.97866331611982,
+        "single_frac_positive": 0.9722222222222222
+      },
+      "distributional": {
+        "homo_risky_mse": 0.00041124304727567957,
+        "tau_risky_mse": 1.0437358702911585e-05,
+        "homo_risky_std": 1.554312234475219e-16,
+        "tau_safe_std": 0.11388958890726181,
+        "tau_risky_std": 0.40973859281962005,
+        "risk_to_safe_std_ratio": 3.597682604274414,
+        "tau_optimism_spearman_rho": 1.0
+      }
+    },
+    {
+      "seed": 47,
+      "rnn": {
+        "active_units": 54,
+        "adjacent_sim": 0.7645006447726451,
+        "distant_sim": 0.01655534951022713,
+        "cross_odor_overlap": 0.03447810672506626
+      },
+      "initial_learning": {
+        "vs_beta": 27.06715744148899,
+        "vs_raw_beta": 35.784082227932494,
+        "vs_beta_common_window": 15.84068278805121,
+        "vs_r": 0.9461406272548899,
+        "vta_beta": 28.192235571914722,
+        "vta_r": 0.9204953321822598,
+        "early_third_late_minus_early": 0.02891361154615879,
+        "early_third_com": 0.3206133784290298,
+        "late_third_com": 2.163813428524514,
+        "monotonic_data_prob": 0.7348,
+        "monotonic_ctrl_prob": 0.096,
+        "is_monotonic": true,
+        "single_frac_positive": 1.0,
+        "single_frac_strong": 0.9444444444444444,
+        "single_frac_monotonic": 0.8888888888888888,
+        "single_beta_min": 0.4896173345371207,
+        "single_beta_max": 30.296895617751233,
+        "peak_volatility": 0.0
+      },
+      "reversal_positive": {
+        "vs_beta": 0.36984352773826495,
+        "vs_beta_common_window": 0.36984352773826495,
+        "vs_beta_no_ne": -0.34423897581792356,
+        "ne_gain_effect": 0.7140825035561885,
+        "vs_r": 0.2463871742887767,
+        "vta_r": 0.16171891117257028,
+        "single_frac_positive": 0.6944444444444444,
+        "peak_volatility": 0.7874038219451904,
+        "end_volatility": 0.0560174323618412
+      },
+      "reversal_negative": {
+        "vs_trough_beta": 8.41251778093883,
+        "vs_trough_r": 0.7257018536527986,
+        "single_frac_positive": 1.0
+      },
+      "distributional": {
+        "homo_risky_mse": 0.012759975820583351,
+        "tau_risky_mse": 0.00428344168466995,
+        "homo_risky_std": 8.43769498715119e-17,
+        "tau_safe_std": 0.11748071413361125,
+        "tau_risky_std": 0.4032021272882933,
+        "risk_to_safe_std_ratio": 3.432070789335942,
+        "tau_optimism_spearman_rho": 1.0
+      }
+    },
+    {
+      "seed": 48,
+      "rnn": {
+        "active_units": 43,
+        "adjacent_sim": 0.8474699382179658,
+        "distant_sim": 0.0071505180750287885,
+        "cross_odor_overlap": 0.004760759760735033
+      },
+      "initial_learning": {
+        "vs_beta": 28.99611084103063,
+        "vs_raw_beta": 37.10674352385583,
+        "vs_beta_common_window": 37.5846372688478,
+        "vs_r": 0.9479482771119682,
+        "vta_beta": 29.119730536842834,
+        "vta_r": 0.9273749357665168,
+        "early_third_late_minus_early": 0.016207346692681313,
+        "early_third_com": 0.5442989552510944,
+        "late_third_com": 2.1486842105416435,
+        "monotonic_data_prob": 0.6686,
+        "monotonic_ctrl_prob": 0.0836,
+        "is_monotonic": true,
+        "single_frac_positive": 0.9722222222222222,
+        "single_frac_strong": 0.9444444444444444,
+        "single_frac_monotonic": 0.8888888888888888,
+        "single_beta_min": -0.18091534134314902,
+        "single_beta_max": 29.387804708660333,
+        "peak_volatility": 0.0
+      },
+      "reversal_positive": {
+        "vs_beta": 38.660028449502136,
+        "vs_beta_common_window": 38.660028449502136,
+        "vs_beta_no_ne": 33.954480796586054,
+        "ne_gain_effect": 4.705547652916081,
+        "vs_r": 0.8994475132322064,
+        "vta_r": 0.9006337033392683,
+        "single_frac_positive": 0.9722222222222222,
+        "peak_volatility": 0.8232114315032959,
+        "end_volatility": 0.05866901949048042
+      },
+      "reversal_negative": {
+        "vs_trough_beta": 37.32290184921764,
+        "vs_trough_r": 0.9318582543218811,
+        "single_frac_positive": 1.0
+      },
+      "distributional": {
+        "homo_risky_mse": 0.00706646749835837,
+        "tau_risky_mse": 0.0015041908721818045,
+        "homo_risky_std": 9.547918011776346e-17,
+        "tau_safe_std": 0.11638939653019718,
+        "tau_risky_std": 0.39860869793827697,
+        "risk_to_safe_std_ratio": 3.424785331152208,
+        "tau_optimism_spearman_rho": 1.0
+      }
+    },
+    {
+      "seed": 49,
+      "rnn": {
+        "active_units": 34,
+        "adjacent_sim": 0.8367154085967973,
+        "distant_sim": 0.04877833499019428,
+        "cross_odor_overlap": 0.01242638831635873
+      },
+      "initial_learning": {
+        "vs_beta": 28.06271268838114,
+        "vs_raw_beta": 35.66567122716855,
+        "vs_beta_common_window": 39.32290184921765,
+        "vs_r": 0.9410015499351899,
+        "vta_beta": 28.5485103132162,
+        "vta_r": 0.9218352307475405,
+        "early_third_late_minus_early": 0.011901366524398327,
+        "early_third_com": 0.6875148553334658,
+        "late_third_com": 2.122266635817607,
+        "monotonic_data_prob": 0.715,
+        "monotonic_ctrl_prob": 0.1006,
+        "is_monotonic": true,
+        "single_frac_positive": 0.9444444444444444,
+        "single_frac_strong": 0.9444444444444444,
+        "single_frac_monotonic": 0.9444444444444444,
+        "single_beta_min": -0.3378706854642687,
+        "single_beta_max": 28.172442530731303,
+        "peak_volatility": 0.0
+      },
+      "reversal_positive": {
+        "vs_beta": 42.60028449502134,
+        "vs_beta_common_window": 42.60028449502134,
+        "vs_beta_no_ne": 20.853485064011384,
+        "ne_gain_effect": 21.746799431009958,
+        "vs_r": 0.9602049941541084,
+        "vta_r": 0.9285587346802768,
+        "single_frac_positive": 0.9722222222222222,
+        "peak_volatility": 0.7916096448898315,
+        "end_volatility": 0.05622117221355438
+      },
+      "reversal_negative": {
+        "vs_trough_beta": 39.135135135135144,
+        "vs_trough_r": 0.9560567077439077,
+        "single_frac_positive": 0.8611111111111112
+      },
+      "distributional": {
+        "homo_risky_mse": 0.003192394741202741,
+        "tau_risky_mse": 0.001548134319842136,
+        "homo_risky_std": 1.0658141036401502e-16,
+        "tau_safe_std": 0.1120113511502982,
+        "tau_risky_std": 0.37051028861006186,
+        "risk_to_safe_std_ratio": 3.307792333590429,
+        "tau_optimism_spearman_rho": 1.0
+      }
+    },
+    {
+      "seed": 50,
+      "rnn": {
+        "active_units": 36,
+        "adjacent_sim": 0.8896155003130063,
+        "distant_sim": 0.007615836671539857,
+        "cross_odor_overlap": 0.0014869906223136105
+      },
+      "initial_learning": {
+        "vs_beta": 28.756163622473785,
+        "vs_raw_beta": 37.127578304048896,
+        "vs_beta_common_window": 37.738264580369844,
+        "vs_r": 0.9475160965429885,
+        "vta_beta": 30.310785471213276,
+        "vta_r": 0.9421663708503218,
+        "early_third_late_minus_early": 0.014415835030376911,
+        "early_third_com": 0.6384424535184627,
+        "late_third_com": 2.1616600489690794,
+        "monotonic_data_prob": 0.7288,
+        "monotonic_ctrl_prob": 0.0854,
+        "is_monotonic": true,
+        "single_frac_positive": 0.9444444444444444,
+        "single_frac_strong": 0.9444444444444444,
+        "single_frac_monotonic": 0.8611111111111112,
+        "single_beta_min": -0.45246197652614806,
+        "single_beta_max": 30.22223765539274,
+        "peak_volatility": 0.0
+      },
+      "reversal_positive": {
+        "vs_beta": 38.714082503556185,
+        "vs_beta_common_window": 38.714082503556185,
+        "vs_beta_no_ne": 32.290184921763874,
+        "ne_gain_effect": 6.4238975817923105,
+        "vs_r": 0.8978228948616567,
+        "vta_r": 0.8705664872585028,
+        "single_frac_positive": 0.9444444444444444,
+        "peak_volatility": 0.8129914402961731,
+        "end_volatility": 0.0579269640147686
+      },
+      "reversal_negative": {
+        "vs_trough_beta": 37.80938833570413,
+        "vs_trough_r": 0.9411713186339822,
+        "single_frac_positive": 0.9444444444444444
+      },
+      "distributional": {
+        "homo_risky_mse": 0.004016537863818335,
+        "tau_risky_mse": 0.002032867647278479,
+        "homo_risky_std": 2.353672812205332e-16,
+        "tau_safe_std": 0.11388549994740957,
+        "tau_risky_std": 0.43269252236085654,
+        "risk_to_safe_std_ratio": 3.799364471865749,
+        "tau_optimism_spearman_rho": 1.0
+      }
+    },
+    {
+      "seed": 51,
+      "rnn": {
+        "active_units": 66,
+        "adjacent_sim": 0.771453495626706,
+        "distant_sim": 0.01418238020098862,
+        "cross_odor_overlap": 0.02434753806270647
+      },
+      "initial_learning": {
+        "vs_beta": 18.67560247239392,
+        "vs_raw_beta": 31.894923258559622,
+        "vs_beta_common_window": 9.71550497866287,
+        "vs_r": 0.9378379514964175,
+        "vta_beta": 20.823321063962776,
+        "vta_r": 0.8994152712195538,
+        "early_third_late_minus_early": 0.02398471161723137,
+        "early_third_com": 0.04814333985137294,
+        "late_third_com": 1.8586698974896507,
+        "monotonic_data_prob": 0.6944,
+        "monotonic_ctrl_prob": 0.1178,
+        "is_monotonic": true,
+        "single_frac_positive": 1.0,
+        "single_frac_strong": 1.0,
+        "single_frac_monotonic": 1.0,
+        "single_beta_min": 5.057990138204042,
+        "single_beta_max": 30.48024168345025,
+        "peak_volatility": 0.0
+      },
+      "reversal_positive": {
+        "vs_beta": 0.5064011379800858,
+        "vs_beta_common_window": 0.5064011379800858,
+        "vs_beta_no_ne": -1.1920341394025613,
+        "ne_gain_effect": 1.698435277382647,
+        "vs_r": 0.28135784826907023,
+        "vta_r": 0.008399957207367002,
+        "single_frac_positive": 0.5555555555555556,
+        "peak_volatility": 0.846322774887085,
+        "end_volatility": 0.06080523878335953
+      },
+      "reversal_negative": {
+        "vs_trough_beta": 6.634423897581793,
+        "vs_trough_r": 0.7805800127567987,
+        "single_frac_positive": 1.0
+      },
+      "distributional": {
+        "homo_risky_mse": 0.0018877246331316397,
+        "tau_risky_mse": 0.00045088920791442293,
+        "homo_risky_std": 1.554312234475219e-16,
+        "tau_safe_std": 0.11477124060299992,
+        "tau_risky_std": 0.3960663049294433,
+        "risk_to_safe_std_ratio": 3.4509194363373537,
+        "tau_optimism_spearman_rho": 1.0
+      }
+    }
+  ],
+  "config": {
+    "seed": 42,
+    "num_seeds": 10,
+    "task": {
+      "dt": 0.1,
+      "pre_cue_duration": 0.5,
+      "cue_duration": 1.0,
+      "delay_duration": 2.0,
+      "post_reward_duration": 1.0,
+      "num_odors": 3,
+      "initial_learning_trials": 180,
+      "reversal_pretrain_trials": 100,
+      "reversal_trials": 120,
+      "reward_value": 1.0,
+      "airpuff_value": -0.5,
+      "sensory_noise_std": 0.01
+    },
+    "model": {
+      "num_odors": 3,
+      "temporal_basis_dim": 30,
+      "rnn_hidden_dim": 64,
+      "emergent_rnn_dim": 160,
+      "emergent_rnn_tau": 0.11,
+      "emergent_rnn_steps": 400,
+      "emergent_rnn_lr": 0.015,
+      "num_heads": 36,
+      "tau_rnn": 0.25,
+      "spectral_radius": 0.9,
+      "gamma_range": [
+        0.95,
+        0.99
+      ],
+      "lambda_range": [
+        0.0,
+        0.72
+      ],
+      "alpha_base_range": [
+        0.02,
+        0.06
+      ],
+      "asymmetry_range": [
+        0.2,
+        0.8
+      ],
+      "vs_canonical_fraction": 0.4,
+      "neural_noise_std": 0.012
+    },
+    "adaptive": {
+      "kappa": 1.8,
+      "eta_rise": 0.5,
+      "eta_decay": 0.012,
+      "eta_expected": 0.08,
+      "init_expected_err": 0.35,
+      "prior_scale": 0.45,
+      "surprise_gain": 3.0
+    },
+    "gcamp": {
+      "tau_rise": 0.12,
+      "tau_decay": 0.65,
+      "kernel_duration": 2.5
+    },
+    "analysis": {
+      "init_fit_trials": 120,
+      "rev_fit_trials": 75,
+      "monotonic_n_sets": 100,
+      "monotonic_n_repeats": 50
+    },
+    "distributional": {
+      "trials": 450,
+      "tail": 50,
+      "safe_reward": 1.0,
+      "risky_bimodal": [
+        0.2,
+        1.8
+      ],
+      "jitter_steps": 2
+    }
+  },
+  "notes": "Descriptive project criteria, not biological validation; SD uses ddof=0. Figures: first seed unless marked multi-seed."
 }

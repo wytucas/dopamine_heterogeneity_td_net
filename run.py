@@ -1,14 +1,4 @@
-"""Main Runner for Dopamine TD v3 — Biological Dopamine Mechanism Simulation.
-
-Runs the upgraded v3 model (Emergent Time-Cell RNN + LC-NE Adaptive Reversal +
-Distributional Multi-Head TD) across independent random seeds, generates 4 clear
-neuroscience figures, and outputs a 6-criterion dopamine mechanism evaluation report.
-
-Usage:
-  python run.py                  # Full 10-seed simulation -> results/
-  python run.py --workers 1      # Single-process CPU execution
-  python run.py --out results2   # Custom output directory
-"""
+"""运行三个学习实验，汇总随机种子结果并绘图。"""
 
 import os
 
@@ -37,7 +27,7 @@ def _agg_section(seed_list: list, section: str) -> dict:
 
 
 def build_mechanism_checklist(agg: dict) -> list:
-    """Evaluate 6 core biological dopamine criteria against Amo (2022) & Dabney (2020)."""
+    """课程项目自定的描述性检查条件，并非原论文的显著性标准。"""
     r = agg["rnn"]
     il = agg["initial_learning"]
     rp = agg["reversal_positive"]
@@ -56,7 +46,7 @@ def build_mechanism_checklist(agg: dict) -> list:
         },
         {
             "id": 2,
-            "mechanism": "初次学习渐进时间前移 + 排除纯幅度偏移（Amo et al. Fig. 1-2, 6）",
+            "mechanism": "初次学习渐进时间前移 + 时间结构变化（Amo et al. Fig. 1-2, 6）",
             "pass": bool(il["vs_beta_mean"] > 12.0 and il["vs_r_mean"] > 0.75 and il["monotonic_data_prob_mean"] > il["monotonic_ctrl_prob_mean"] + 0.2),
             "evidence": (
                 f"VS 斜率 beta = {il['vs_beta_mean']:.2f} +- {il['vs_beta_std']:.2f} ms/trial (r = {il['vs_r_mean']:.3f}) | "
@@ -69,13 +59,13 @@ def build_mechanism_checklist(agg: dict) -> list:
             "mechanism": "VTA 单神经元异质性（Amo et al. Fig. 5）",
             "pass": bool(il["single_frac_positive_mean"] > 0.90 and (il["single_beta_max_mean"] - il["single_beta_min_mean"]) > 15.0),
             "evidence": (
-                f"{il['single_frac_positive_mean']*100:.1f}% 单神经元正向偏移（{il['single_frac_monotonic_mean']*100:.1f}% 显著单调）| "
+                f"{il['single_frac_positive_mean']*100:.1f}% 单神经元正向偏移（{il['single_frac_monotonic_mean']*100:.1f}% 达到描述性单调阈值）| "
                 f"单神经元速度跨度 [{il['single_beta_min_mean']:.1f}, {il['single_beta_max_mean']:.1f}] ms/trial"
             ),
         },
         {
             "id": 4,
-            "mechanism": "脑区投射差异：VS 亚群相关性高于 VTA 整体（Amo et al. Fig. 5）",
+            "mechanism": "模型VS子群与VTA总体的相关性对比（Amo et al. Fig. 5）",
             "pass": bool(il["vs_r_mean"] >= il["vta_r_mean"] and rp["vs_r_mean"] >= rp["vta_r_mean"]),
             "evidence": (
                 f"初次学习 r_VS={il['vs_r_mean']:.3f} vs r_VTA={il['vta_r_mean']:.3f} | "
@@ -84,11 +74,11 @@ def build_mechanism_checklist(agg: dict) -> list:
         },
         {
             "id": 5,
-            "mechanism": "双向反转学习：零手动提速下自发加速 + 负向惩罚谷值前移（Amo et al. Fig. 3-4）",
-            "pass": bool(rp["vs_beta_mean"] > il["vs_beta_mean"] and rn["vs_trough_beta_mean"] > 10.0 and rp["peak_volatility_mean"] > 0.5),
+            "mechanism": "双向反转学习：反转速度与NE增益对照 + 负向惩罚谷值前移（Amo et al. Fig. 3-4）",
+            "pass": bool(rp["vs_beta_common_window_mean"] > il["vs_beta_common_window_mean"] and rp["ne_gain_effect_mean"] > 0 and rn["vs_trough_beta_mean"] > 10.0 and rp["peak_volatility_mean"] > 0.5),
             "evidence": (
-                f"正向反转(无->水) beta = {rp['vs_beta_mean']:.2f} > 初次 {il['vs_beta_mean']:.2f} ms/trial "
-                f"(LC-NE 峰值 u = {rp['peak_volatility_mean']:.2f} -> 末期 {rp['end_volatility_mean']:.2f}) | "
+                f"正向反转(无->水) beta = {rp['vs_beta_common_window_mean']:.2f} vs 初次 {il['vs_beta_common_window_mean']:.2f} ms/trial "
+                f"(关闭NE增益 {rp['vs_beta_no_ne_mean']:.2f}; LC-NE 峰值 u = {rp['peak_volatility_mean']:.2f} -> 末期 {rp['end_volatility_mean']:.2f}) | "
                 f"负向反转(水->吹气) 谷值前移 beta = {rn['vs_trough_beta_mean']:.2f} ms/trial (r = {rn['vs_trough_r_mean']:.3f})"
             ),
         },
@@ -106,11 +96,13 @@ def build_mechanism_checklist(agg: dict) -> list:
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Dopamine TD v3: Biological Dopamine Mechanism Simulation")
+    parser = argparse.ArgumentParser(description="Dopamine temporal-difference learning simulation")
     parser.add_argument("--config", type=str, default="config.json")
     parser.add_argument("--out", type=str, default="results")
     parser.add_argument("--workers", type=int, default=4)
     args = parser.parse_args()
+    if args.workers < 1:
+        parser.error("--workers must be positive")
 
     os.makedirs(args.out, exist_ok=True)
     with open(args.config, "r", encoding="utf-8") as f:
@@ -118,10 +110,12 @@ def main():
 
     base_seed = int(cfg["seed"])
     n_seeds = int(cfg["num_seeds"])
+    if n_seeds < 1:
+        parser.error("num_seeds must be positive")
     tasks = [(cfg, base_seed + i, i == 0) for i in range(n_seeds)]
 
     t0 = time.time()
-    print(f"正在运行 Dopamine TD v3 多巴胺机制模拟（{n_seeds} 个独立随机种子，workers={args.workers}）...")
+    print(f"正在运行 多巴胺TD学习模拟（{n_seeds} 个独立随机种子，workers={args.workers}）...")
 
     if args.workers <= 1:
         outputs = [simulate_one_seed(t) for t in tasks]
@@ -143,18 +137,21 @@ def main():
     checklist = build_mechanism_checklist(aggregate)
 
     report = {
-        "summary_verdict": f"{sum(c['pass'] for c in checklist)}/{len(checklist)} 项核心多巴胺生理机制复现通过",
+        "summary_verdict": f"{sum(c['pass'] for c in checklist)}/{len(checklist)} 项模型检查满足预设条件",
         "mechanism_checklist": checklist,
         "aggregate_stats": aggregate,
+        "per_seed": seed_metrics,
+        "config": cfg,
+        "notes": "Descriptive project criteria, not biological validation; SD uses ddof=0. Figures: first seed unless marked multi-seed.",
     }
     report_path = os.path.join(args.out, "dopamine_evaluation.json")
     with open(report_path, "w", encoding="utf-8") as f:
-        json.dump(report, f, indent=2, ensure_ascii=False)
+        json.dump(report, f, indent=2, ensure_ascii=False, allow_nan=False)
 
     plot_all_neuroscience_figures(exemplar, aggregate, cfg, args.out)
     elapsed = time.time() - t0
 
-    print(f"\n模拟完成（耗时 {elapsed:.1f} 秒）！多巴胺机制拟真度评估结果（{report['summary_verdict']}）：\n")
+    print(f"\n模拟完成（耗时 {elapsed:.1f} 秒）！模型检查结果（{report['summary_verdict']}）：\n")
     for item in checklist:
         tag = "[PASS]" if item["pass"] else "[WARN]"
         print(f"  {tag} {item['id']}. {item['mechanism']}")
